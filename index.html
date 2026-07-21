@@ -24,6 +24,8 @@
       --surface-strong: #fffdf8;
       --surface-soft: #f4eee4;
       --field: #ffffff;
+      --selected-bg: #172a2b;
+      --selected-text: #fffdf8;
       --radius: 26px;
       --serif: Georgia, "Yu Mincho", "Hiragino Mincho ProN", serif;
       --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
@@ -65,6 +67,8 @@
       --surface-strong: #1b2523;
       --surface-soft: #222e2b;
       --field: #202b29;
+      --selected-bg: #e7efe9;
+      --selected-text: #101716;
       background: linear-gradient(135deg, #101716 0%, #151d1b 100%);
     }
     body.dark::before { opacity: .1; background-image: repeating-linear-gradient(0deg, transparent 0 5px, rgba(255,255,255,.035) 6px); }
@@ -195,7 +199,7 @@
       font-size: 12px;
       font-weight: 750;
     }
-    .chip.active { color: white; border-color: var(--ink); background: var(--ink); }
+    .chip.active { color: var(--selected-text); border-color: var(--selected-bg); background: var(--selected-bg); }
     .setup-side { display: flex; align-items: end; gap: 10px; }
     .select-wrap { display: grid; gap: 8px; }
     .select-wrap label { color: var(--muted); font-size: 10px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
@@ -297,7 +301,7 @@
     .reference-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0; }
     .reference-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     .reference-tab { min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; font-weight: 800; }
-    .reference-tab.active { color: white; border-color: var(--red); background: var(--red); }
+    .reference-tab.active { color: var(--selected-text); border-color: var(--selected-bg); background: var(--selected-bg); }
     .reference-search { width: min(310px, 100%); }
     .reference-note { margin: -6px 0 15px; color: var(--muted); font-size: 12px; }
     .reference-note a { color: var(--red-dark); font-weight: 800; }

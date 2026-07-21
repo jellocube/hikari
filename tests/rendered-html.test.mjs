@@ -60,6 +60,8 @@ test("standalone index includes the complete accessible game", async () => {
   assert.match(html, /data-filter="sub:Video games"/);
   assert.match(html, /words in the current study set/);
   assert.match(html, /id="themeToggle"/);
+  assert.match(html, /--selected-bg: #e7efe9;/);
+  assert.match(html, /\.chip\.active \{ color: var\(--selected-text\);/);
   assert.match(html, /id="hiraganaHeatmap"/);
   assert.match(html, /id="katakanaHeatmap"/);
   assert.match(html, /Reference library/);
