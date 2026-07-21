@@ -246,6 +246,12 @@
     .question-main { margin: 18px 0 4px; font-family: var(--serif); font-size: clamp(48px, 10vw, 78px); font-weight: 500; line-height: 1.12; }
     .question-reading { min-height: 26px; margin: 8px 0 20px; color: var(--muted); font-size: 16px; letter-spacing: .03em; }
     .speak-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; background: white; cursor: pointer; font-size: 12px; font-weight: 800; }
+    .question-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .hint-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border: 1px solid rgba(200,52,74,.2); border-radius: 999px; color: var(--red-dark); background: var(--blush); cursor: pointer; font-size: 12px; font-weight: 800; }
+    .mnemonic-panel { width: min(470px, 100%); margin: 16px auto 0; padding: 14px 18px; border: 1px solid rgba(213,163,72,.28); border-radius: 16px; background: #fbf3df; text-align: left; }
+    .mnemonic-panel span { color: #8d6828; font-size: 9px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .mnemonic-panel p { margin: 4px 0 0; color: #594a30; font-size: 14px; }
+    [hidden] { display: none !important; }
     .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
     .answer {
       position: relative;
@@ -396,7 +402,7 @@
         </div>
 
         <div class="setup-panel">
-          <div>
+          <div id="topicSetup">
             <span class="setup-label">Vocabulary topics</span>
             <div class="chips" id="categoryChips">
               <button class="chip active" type="button" data-category="All">All</button>
@@ -410,7 +416,12 @@
               <button class="chip" type="button" data-category="Other">Other</button>
             </div>
           </div>
+          <div id="alphabetSetup" hidden>
+            <span class="setup-label">Alphabet practice</span>
+            <p style="margin:0;color:var(--muted);font-size:14px">Choose Hiragana to practice with optional memory hints whenever you need extra help.</p>
+          </div>
           <div class="setup-side">
+            <div class="select-wrap" id="scriptWrap" hidden><label for="scriptSelect">Writing system</label><select id="scriptSelect"><option value="hiragana">Hiragana + hints</option><option value="katakana">Katakana</option><option value="mixed">Mixed kana</option></select></div>
             <div class="select-wrap"><label for="levelSelect">Skill level</label><select id="levelSelect"><option value="1">Beginner · Foundations</option><option value="2">Intermediate · Core</option><option value="3">Mixed · Challenge</option></select></div>
             <button class="primary-btn" type="button" id="setupStart">Start 10 questions</button>
           </div>
@@ -429,7 +440,11 @@
             <p class="question-prompt" id="questionPrompt">What does this mean?</p>
             <h2 class="question-main" id="gameTitle" lang="ja">猫</h2>
             <div class="question-reading" id="questionReading">ねこ · neko</div>
-            <button class="speak-btn" type="button" id="speakBtn" aria-label="Hear Japanese pronunciation">♪ Hear it</button>
+            <div class="question-tools">
+              <button class="speak-btn" type="button" id="speakBtn" aria-label="Hear Japanese pronunciation">♪ Hear it</button>
+              <button class="hint-btn" type="button" id="hintBtn" aria-expanded="false" aria-controls="mnemonicPanel" hidden>？ Need a hint?</button>
+            </div>
+            <div class="mnemonic-panel" id="mnemonicPanel" hidden><span>Memory hint</span><p id="mnemonicText"></p></div>
           </div>
           <div class="answers" id="answers" aria-label="Answer choices"></div>
           <div class="feedback" id="feedback" aria-live="polite">
@@ -547,14 +562,57 @@
       {jp:"もどる", kana:"もどる", romaji:"modoru", en:"back / return", cat:"Other", level:1}
     ];
 
-    const kana = [
-      {jp:"あ", romaji:"a"},{jp:"い",romaji:"i"},{jp:"う",romaji:"u"},{jp:"え",romaji:"e"},{jp:"お",romaji:"o"},
-      {jp:"か",romaji:"ka"},{jp:"き",romaji:"ki"},{jp:"く",romaji:"ku"},{jp:"け",romaji:"ke"},{jp:"こ",romaji:"ko"},
-      {jp:"さ",romaji:"sa"},{jp:"し",romaji:"shi"},{jp:"す",romaji:"su"},{jp:"せ",romaji:"se"},{jp:"そ",romaji:"so"},
-      {jp:"た",romaji:"ta"},{jp:"ち",romaji:"chi"},{jp:"つ",romaji:"tsu"},{jp:"て",romaji:"te"},{jp:"と",romaji:"to"},
-      {jp:"ナ",romaji:"na"},{jp:"ニ",romaji:"ni"},{jp:"ヌ",romaji:"nu"},{jp:"ネ",romaji:"ne"},{jp:"ノ",romaji:"no"},
-      {jp:"ハ",romaji:"ha"},{jp:"ヒ",romaji:"hi"},{jp:"フ",romaji:"fu"},{jp:"ヘ",romaji:"he"},{jp:"ホ",romaji:"ho"}
+    const hiragana = [
+      {jp:"あ",romaji:"a",script:"hiragana",mnemonic:"dagger with sound"},
+      {jp:"い",romaji:"i",script:"hiragana",mnemonic:"vertical stokes making high noises"},
+      {jp:"う",romaji:"u",script:"hiragana",mnemonic:"similar"},
+      {jp:"え",romaji:"e",script:"hiragana",mnemonic:"h(ē) (pronounced ae)"},
+      {jp:"お",romaji:"o",script:"hiragana",mnemonic:"dagger with ō sound, softened あ"},
+      {jp:"か",romaji:"ka",script:"hiragana",mnemonic:"top (A+) of the K fell off"},
+      {jp:"き",romaji:"ki",script:"hiragana",mnemonic:"key with hole"},
+      {jp:"く",romaji:"ku",script:"hiragana",mnemonic:"cuckoo mouth"},
+      {jp:"け",romaji:"ke",script:"hiragana",mnemonic:"kelp"},
+      {jp:"こ",romaji:"ko",script:"hiragana",mnemonic:"folded arms, knockout!"},
+      {jp:"さ",romaji:"sa",script:"hiragana",mnemonic:"face saying"},
+      {jp:"し",romaji:"shi",script:"hiragana",mnemonic:"her Jew nose"},
+      {jp:"す",romaji:"su",script:"hiragana"},
+      {jp:"せ",romaji:"se",script:"hiragana",mnemonic:"two crossed eyes see a nose and mouth"},
+      {jp:"そ",romaji:"so",script:"hiragana",mnemonic:"sew stitching"},
+      {jp:"た",romaji:"ta",script:"hiragana",mnemonic:"similar"},
+      {jp:"ち",romaji:"chi",script:"hiragana",mnemonic:"face talking back with chi energy"},
+      {jp:"つ",romaji:"tsu",script:"hiragana",mnemonic:"sue, spilled tea"},
+      {jp:"て",romaji:"te",script:"hiragana",mnemonic:"T[ea]"},
+      {jp:"と",romaji:"to",script:"hiragana",mnemonic:"pointing to toe"},
+      {jp:"な",romaji:"na",script:"hiragana",mnemonic:"“na, arm knocks that off”"},
+      {jp:"に",romaji:"ni",script:"hiragana",mnemonic:"🪡🧵 needle and thread"},
+      {jp:"ぬ",romaji:"nu",script:"hiragana",mnemonic:"🍜 noodle and chopsticks"},
+      {jp:"ね",romaji:"ne",script:"hiragana",mnemonic:"cross with knee curve"},
+      {jp:"の",romaji:"no",script:"hiragana",mnemonic:"🚫"},
+      {jp:"は",romaji:"ha",script:"hiragana",mnemonic:"A+ in “H” brushwork"},
+      {jp:"ひ",romaji:"hi",script:"hiragana",mnemonic:"smiling face"},
+      {jp:"ふ",romaji:"fu",script:"hiragana",mnemonic:"fu manchu"},
+      {jp:"へ",romaji:"he",script:"hiragana",mnemonic:"a man is a mountain"},
+      {jp:"ほ",romaji:"ho",script:"hiragana",mnemonic:"geisha with brush"},
+      {jp:"ま",romaji:"ma",script:"hiragana",mnemonic:"calm explaining face"},
+      {jp:"み",romaji:"mi",script:"hiragana",mnemonic:"my folded letter"},
+      {jp:"む",romaji:"mu",script:"hiragana",mnemonic:"cow face"},
+      {jp:"め",romaji:"me",script:"hiragana",mnemonic:"fancy m"},
+      {jp:"も",romaji:"mo",script:"hiragana",mnemonic:"mo’ fishhook"},
+      {jp:"ら",romaji:"ra",script:"hiragana",mnemonic:"high 5 for Raaa!"},
+      {jp:"り",romaji:"ri",script:"hiragana",mnemonic:"r and i, similar"},
+      {jp:"る",romaji:"ru",script:"hiragana",mnemonic:"kangaroo on spring"},
+      {jp:"れ",romaji:"re",script:"hiragana",mnemonic:"rest in bed"},
+      {jp:"ろ",romaji:"ro",script:"hiragana",mnemonic:"open mouth"},
+      {jp:"わ",romaji:"wa",script:"hiragana",mnemonic:"crying baby or water fountain"},
+      {jp:"を",romaji:"wo",script:"hiragana",mnemonic:"woah, cold water!"},
+      {jp:"ん",romaji:"n",script:"hiragana",mnemonic:"similar"}
     ];
+
+    const katakana = [
+      {jp:"ナ",romaji:"na",script:"katakana"},{jp:"ニ",romaji:"ni",script:"katakana"},{jp:"ヌ",romaji:"nu",script:"katakana"},{jp:"ネ",romaji:"ne",script:"katakana"},{jp:"ノ",romaji:"no",script:"katakana"},
+      {jp:"ハ",romaji:"ha",script:"katakana"},{jp:"ヒ",romaji:"hi",script:"katakana"},{jp:"フ",romaji:"fu",script:"katakana"},{jp:"ヘ",romaji:"he",script:"katakana"},{jp:"ホ",romaji:"ho",script:"katakana"}
+    ];
+    const kana = [...hiragana, ...katakana];
 
     const radicals = [
       {jp:"人",kana:"ひと",romaji:"hito",en:"person"},{jp:"口",kana:"くち",romaji:"kuchi",en:"mouth"},{jp:"木",kana:"き",romaji:"ki",en:"tree"},
@@ -574,6 +632,7 @@
     let streak = 0;
     let locked = false;
     let current = null;
+    let alphabetPool = hiragana;
 
     function loadStats() {
       try { return {...defaultStats, ...JSON.parse(localStorage.getItem("hikariStats") || "{}")}; }
@@ -599,16 +658,20 @@
     function startGame() {
       const level = Number(document.getElementById("levelSelect").value);
       let source;
-      if (selectedMode === "alphabets") source = kana;
+      if (selectedMode === "alphabets") {
+        const script = document.getElementById("scriptSelect").value;
+        source = script === "hiragana" ? hiragana : script === "katakana" ? katakana : kana;
+        alphabetPool = source;
+      }
       else if (selectedMode === "radicals") source = radicals;
       else {
         source = vocabulary.filter(v => (selectedCategory === "All" || v.cat === selectedCategory) && (level === 3 || v.level <= level));
         if (source.length < 4) source = vocabulary.filter(v => selectedCategory === "All" || v.cat === selectedCategory);
       }
       round = shuffle(source).slice(0, Math.min(10, source.length));
-      if (round.length < 4) round = shuffle(selectedMode === "alphabets" ? kana : selectedMode === "radicals" ? radicals : vocabulary).slice(0, 10);
+      if (round.length < 4) round = shuffle(selectedMode === "alphabets" ? alphabetPool : selectedMode === "radicals" ? radicals : vocabulary).slice(0, 10);
       index = 0; roundXp = 0; streak = 0; locked = false;
-      document.getElementById("roundMode").textContent = modeNames[selectedMode];
+      document.getElementById("roundMode").textContent = selectedMode === "alphabets" ? (document.getElementById("scriptSelect").selectedOptions[0].textContent.replace(" + hints", "")) : modeNames[selectedMode];
       showScreen("game");
       renderQuestion();
     }
@@ -623,8 +686,8 @@
         return {item, answer, display, reading, prompt, choices: choiceSet(answer, pool.map(v => v.jp))};
       }
       if (selectedMode === "alphabets") {
-        pool = kana.filter(v => v !== item);
-        answer = item.romaji; display = item.jp; reading = "Kana recognition"; prompt = "Which sound does this kana make?";
+        pool = alphabetPool.filter(v => v !== item);
+        answer = item.romaji; display = item.jp; reading = item.script === "hiragana" ? "Hiragana recognition" : "Katakana recognition"; prompt = "Which sound does this kana make?";
         return {item, answer, display, reading, prompt, choices: choiceSet(answer, pool.map(v => v.romaji))};
       }
       pool = selectedMode === "radicals" ? radicals.filter(v => v !== item) : vocabulary.filter(v => v !== item);
@@ -643,6 +706,14 @@
       document.getElementById("gameTitle").textContent = current.display;
       document.getElementById("gameTitle").lang = selectedMode === "translations" ? "en" : "ja";
       document.getElementById("questionReading").textContent = current.reading;
+      const hintButton = document.getElementById("hintBtn");
+      const mnemonicPanel = document.getElementById("mnemonicPanel");
+      const hasHint = selectedMode === "alphabets" && Boolean(current.item.mnemonic);
+      hintButton.hidden = !hasHint;
+      hintButton.setAttribute("aria-expanded", "false");
+      hintButton.textContent = "？ Need a hint?";
+      mnemonicPanel.hidden = true;
+      document.getElementById("mnemonicText").textContent = hasHint ? current.item.mnemonic : "";
       document.getElementById("progressFill").style.width = `${((index + 1) / round.length) * 100}%`;
       document.getElementById("roundXp").textContent = roundXp + " XP";
       const answers = document.getElementById("answers");
@@ -711,6 +782,10 @@
     document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
       selectedMode = button.dataset.mode;
       document.querySelectorAll("[data-mode]").forEach(el => el.classList.toggle("selected", el === button));
+      const alphabetSelected = selectedMode === "alphabets";
+      document.getElementById("topicSetup").hidden = alphabetSelected;
+      document.getElementById("alphabetSetup").hidden = !alphabetSelected;
+      document.getElementById("scriptWrap").hidden = !alphabetSelected;
       button.scrollIntoView({behavior:document.body.classList.contains("motion-off") ? "auto" : "smooth", block:"nearest"});
     }));
     document.querySelectorAll("[data-category]").forEach(button => button.addEventListener("click", () => {
@@ -722,6 +797,12 @@
     document.getElementById("progressStart").addEventListener("click", startGame);
     document.getElementById("nextBtn").addEventListener("click", () => { index++; renderQuestion(); });
     document.getElementById("speakBtn").addEventListener("click", speak);
+    document.getElementById("hintBtn").addEventListener("click", event => {
+      const panel = document.getElementById("mnemonicPanel");
+      panel.hidden = !panel.hidden;
+      event.currentTarget.setAttribute("aria-expanded", String(!panel.hidden));
+      event.currentTarget.textContent = panel.hidden ? "？ Need a hint?" : "Hide hint";
+    });
     document.addEventListener("keydown", event => {
       if (!document.getElementById("gameScreen").classList.contains("active")) return;
       if (!locked && ["1","2","3","4"].includes(event.key)) document.querySelectorAll(".answer")[Number(event.key)-1]?.click();

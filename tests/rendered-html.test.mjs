@@ -41,6 +41,16 @@ test("standalone index includes complete game and motion protections", async () 
   assert.match(html, /hikariMotion/);
   assert.match(html, /speechSynthesis/);
   assert.match(html, /localStorage/);
+  assert.match(html, /Need a hint\?/);
+  assert.match(html, /Hiragana \+ hints/);
+  assert.match(html, /const hiragana = \[/);
+  assert.match(html, /jp:"さ",romaji:"sa"/);
+  assert.match(html, /jp:"に",romaji:"ni"/);
+  assert.match(html, /🪡🧵 needle and thread/);
+  assert.match(html, /vertical stokes making high noises/);
+  assert.match(html, /her Jew nose/);
+  assert.match(html, /woah, cold water!/);
+  assert.match(html, /current\.item\.mnemonic/);
   assert.match(html, /data-category="Food"/);
   assert.match(html, /data-category="Culture"/);
 
