@@ -27,7 +27,7 @@ test("server renders the finished Hikari game shell", async () => {
   assert.doesNotMatch(html, /codex-preview|Your site is taking shape/i);
 });
 
-test("standalone index includes complete game and motion protections", async () => {
+test("standalone index includes the complete accessible game", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
   assert.match(html, /Choose your path/);
@@ -37,9 +37,12 @@ test("standalone index includes complete game and motion protections", async () 
   assert.match(html, /Alphabets/);
   assert.match(html, /Radicals/);
   assert.match(html, /Your learning progress/);
-  assert.doesNotMatch(html, /garden|sprout|bloom|plant|seed|taking root/i);
+  assert.doesNotMatch(html, /learning garden|daily Japanese garden|taking root/i);
+  assert.doesNotMatch(html, /data-mode="progress"/);
   assert.match(html, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /hikariMotion/);
+  assert.match(html, /@keyframes screenIn \{ from \{ opacity: 0; \} to \{ opacity: 1; \} \}/);
+  assert.doesNotMatch(html, /@keyframes[^}]+translate/i);
   assert.match(html, /speechSynthesis/);
   assert.match(html, /localStorage/);
   assert.match(html, /Need a hint\?/);
@@ -52,8 +55,27 @@ test("standalone index includes complete game and motion protections", async () 
   assert.match(html, /her Jew nose/);
   assert.match(html, /woah, cold water!/);
   assert.match(html, /current\.item\.mnemonic/);
-  assert.match(html, /data-category="Food"/);
-  assert.match(html, /data-category="Culture"/);
+  assert.match(html, /data-filter="cat:Food"/);
+  assert.match(html, /data-filter="sub:Sushi"/);
+  assert.match(html, /data-filter="sub:Video games"/);
+  assert.match(html, /words in the current study set/);
+  assert.match(html, /id="themeToggle"/);
+  assert.match(html, /id="hiraganaHeatmap"/);
+  assert.match(html, /id="katakanaHeatmap"/);
+  assert.match(html, /Reference library/);
+  assert.match(html, /data-reference="radicals"/);
+  assert.match(html, /Don’t know/);
+  assert.match(html, />Skip</);
+  assert.match(html, /Japanese → English/);
+  assert.match(html, /English → Japanese/);
+  assert.match(html, /Show English transliterations/);
+  assert.match(html, /At least one direction stays on/);
+  assert.match(html, /radicals\.filter\(item => level === 3 \|\| item\.level <= level\)/);
+  assert.match(html, /Kanji Alive’s 214 traditional radicals/);
+
+  const radicalRows = html.match(/const radicalSource = `([\s\S]*?)`\.trim\(\);/)?.[1].trim().split("\n");
+  assert.equal(radicalRows?.length, 214);
+  assert.ok(radicalRows.every((row) => row.split("|").length === 3));
 
   const script = html.match(/<script>([\s\S]*)<\/script>/)?.[1];
   assert.ok(script, "inline game script is present");
