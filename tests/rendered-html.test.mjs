@@ -35,7 +35,8 @@ test("standalone index includes complete game and motion protections", async () 
   assert.match(html, /Vocabulary/);
   assert.match(html, /Alphabets/);
   assert.match(html, /Radicals/);
-  assert.match(html, /Your learning garden/);
+  assert.match(html, /Your learning progress/);
+  assert.doesNotMatch(html, /garden|sprout|bloom|plant|seed|taking root/i);
   assert.match(html, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /hikariMotion/);
   assert.match(html, /speechSynthesis/);
