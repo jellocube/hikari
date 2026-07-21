@@ -969,9 +969,6 @@ flute|やく|yaku`.trim();
       "合":{r:"口",c:["亼","口"]}, "掌":{r:"手",c:["尚","手"]}, "霊":{r:"雨",c:["雨","一","亚"]}, "月":{r:"月",c:["月"]}
     };
     function kanjiBreakdowns(text) { return [...text].map(character => ({character, ...(kanjiParts[character] || {})})).filter(item => item.r); }
-    function kanjiPartsSummary(text) { return kanjiBreakdowns(text).map(item => { const gloss = radicalGlosses[item.r]; return `${item.character}: ${item.r} ${gloss?.meaning || "radical"} (${item.c.join(" + ")})`; }).join(" · "); }
-    vocabulary.forEach(item => { item.parts = kanjiPartsSummary(item.jp); });
-
     const modeNames = {translations:"Translations", vocabulary:"Vocabulary", alphabets:"Alphabets", radicals:"Radicals"};
     const defaultStats = {xp:0, questions:0, correct:0, bestStreak:0, history:{}, kanaStudy:{}};
     let stats = loadStats();
@@ -1247,21 +1244,19 @@ flute|やく|yaku`.trim();
     }
     function escapeHTML(value) { return String(value ?? "").replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[character]); }
     function referenceConfig() {
-      if (referenceType === "words") return {data:vocabulary, columns:[["jp","Japanese"],["kana","Reading"],["romaji","Romaji"],["en","Meaning"],["parts","Kanji radicals"],["cat","Category"],["subcat","Subcategory"]]};
-      if (referenceType === "radicals") return {data:radicals, columns:[["number","No."],["jp","Radical"],["strokes","Strokes"],["name","Japanese name"],["romaji","Romaji"],["en","Meaning"],["variants","Common forms"],["hint","Combined shape"],["level","Level"]]};
+      if (referenceType === "words") return {data:vocabulary, columns:[["jp","Japanese"],["kana","Reading"],["romaji","Romaji"],["en","Meaning"],["cat","Category"],["subcat","Subcategory"]]};
+      if (referenceType === "radicals") return {data:radicals, columns:[["number","No."],["jp","Radical"],["strokes","Strokes"],["name","Japanese name"],["romaji","Romaji"],["en","Meaning"],["variants","Common forms"],["level","Level"]]};
       const data = referenceType === "hiragana" ? hiragana : katakana;
       return {data, columns:[["jp","Character"],["romaji","Sound"],["mnemonic","Mnemonic"]]};
     }
     function renderReference() {
       const config = referenceConfig();
       const note = document.getElementById("referenceNote");
-      note.hidden = referenceType !== "radicals" && referenceType !== "words";
-      note.innerHTML = referenceType === "radicals"
-        ? 'Radical meanings and Japanese names follow <a href="https://kanjialive.com/214-traditional-kanji-radicals/" target="_blank" rel="noreferrer">Kanji Alive’s 214 traditional radicals</a>. Combined-shape notes are adapted from <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noreferrer">KanjiVG</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>) and never reveal the quiz answer.'
-        : 'Kanji structures are adapted from <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noreferrer">KanjiVG</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>). “Radical” means the dictionary indexing radical; the other shapes shown are visible components.';
+      note.hidden = referenceType !== "radicals";
+      note.innerHTML = 'Radical meanings and Japanese names follow <a href="https://kanjialive.com/214-traditional-kanji-radicals/" target="_blank" rel="noreferrer">Kanji Alive’s 214 traditional radicals</a>. In-quiz shape hints are adapted from <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noreferrer">KanjiVG</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>).';
       if (!config.columns.some(([key]) => key === referenceSort)) referenceSort = config.columns[0][0];
       const query = document.getElementById("referenceSearch").value.trim().toLowerCase();
-      const rows = config.data.filter(item => Object.values(item).join(" ").toLowerCase().includes(query)).sort((a,b) => String(a[referenceSort] || "").localeCompare(String(b[referenceSort] || ""), undefined, {numeric:true}) * (referenceAscending ? 1 : -1));
+      const rows = config.data.filter(item => config.columns.some(([key]) => String(item[key] ?? "").toLowerCase().includes(query))).sort((a,b) => String(a[referenceSort] || "").localeCompare(String(b[referenceSort] || ""), undefined, {numeric:true}) * (referenceAscending ? 1 : -1));
       document.getElementById("referenceHead").innerHTML = `<tr>${config.columns.map(([key,label]) => `<th><button class="sort-btn" type="button" data-sort="${key}">${label}${referenceSort === key ? (referenceAscending ? " ↑" : " ↓") : ""}</button></th>`).join("")}</tr>`;
       document.getElementById("referenceBody").innerHTML = rows.map(item => `<tr>${config.columns.map(([key]) => `<td class="${key === "jp" ? "jp-cell" : ""}">${escapeHTML(item[key] || "—")}</td>`).join("")}</tr>`).join("");
       document.querySelectorAll("[data-sort]").forEach(button => button.addEventListener("click", () => { if (referenceSort === button.dataset.sort) referenceAscending = !referenceAscending; else { referenceSort = button.dataset.sort; referenceAscending = true; } renderReference(); }));

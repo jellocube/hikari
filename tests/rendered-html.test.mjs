@@ -84,10 +84,11 @@ test("standalone index includes the complete accessible game", async () => {
   assert.match(html, /Kanji Alive’s 214 traditional radicals/);
   assert.match(html, /id="kanjiPartsBtn"/);
   assert.match(html, /const kanjiParts = \{/);
-  assert.match(html, /Kanji radicals/);
-  assert.match(html, /Combined shape/);
+  assert.doesNotMatch(html, /\["parts","Kanji radicals"\]/);
+  assert.doesNotMatch(html, /\["hint","Combined shape"\]/);
   assert.match(html, /selectedMode === "radicals" && current\.item\.combinedParts\.length > 1/);
   assert.match(html, /item\.hint = item\.combinedParts\.length \? `Visible shape:/);
+  assert.match(html, /In-quiz shape hints are adapted from/);
   assert.doesNotMatch(html, /item\.hint =[^\n]*item\.en/);
   assert.match(html, /KanjiVG/);
 
