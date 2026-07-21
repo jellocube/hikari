@@ -64,6 +64,10 @@ test("standalone index includes the complete accessible game", async () => {
   assert.match(html, /\.chip\.active \{ color: var\(--selected-text\);/);
   assert.match(html, /id="hiraganaHeatmap"/);
   assert.match(html, /id="katakanaHeatmap"/);
+  assert.match(html, /const kanaChartRows = \[/);
+  assert.match(html, /\{label:"Y", sounds:\["ya",null,"yu",null,"yo"\]\}/);
+  assert.match(html, /\{label:"W", sounds:\["wa",null,null,null,"wo"\]\}/);
+  assert.match(html, /\["", "A", "I", "U", "E", "O"\]/);
   assert.match(html, /Reference library/);
   assert.match(html, /data-reference="radicals"/);
   assert.match(html, /Don’t know/);

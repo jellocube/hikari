@@ -293,7 +293,10 @@
     .mastery-head h3 { margin: 0; font-family: var(--serif); font-size: 24px; }
     .heat-legend { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; }
     .legend-ramp { width: 92px; height: 10px; border: 1px solid var(--line); border-radius: 99px; background: linear-gradient(90deg, var(--surface-soft), #4ea66b); }
-    .heatmap { display: grid; grid-template-columns: repeat(10, minmax(42px, 1fr)); gap: 7px; }
+    .heatmap { display: grid; grid-template-columns: 30px repeat(5, minmax(42px, 1fr)); gap: 7px; }
+    .heat-axis, .heat-row-label { display: grid; place-items: center; min-height: 28px; color: var(--muted); font-size: 10px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+    .heat-row-label { min-height: 52px; }
+    .heat-blank { min-height: 52px; border: 1px dashed var(--line); border-radius: 12px; opacity: .35; }
     .heat-cell { display: grid; place-items: center; min-height: 52px; border: 1px solid var(--line); border-radius: 12px; color: #172a2b; font-family: var(--serif); font-size: 22px; }
     .heat-cell small { display: block; margin-top: -4px; font-family: var(--sans); font-size: 8px; opacity: .72; }
 
@@ -355,7 +358,8 @@
       .stat-card { padding: 17px; }
       .history-card { padding: 20px 14px; }
       .mastery-card { padding: 20px 14px; }
-      .heatmap { grid-template-columns: repeat(5, 1fr); }
+      .heatmap { grid-template-columns: 24px repeat(5, minmax(0, 1fr)); gap: 5px; }
+      .heat-cell, .heat-blank, .heat-row-label { min-height: 48px; }
       .top-actions { gap: 5px; }
       .quiet-btn, .streak-pill { min-height: 36px; padding: 7px 10px; font-size: 11px; }
     }
@@ -662,6 +666,19 @@
       {jp:"ワ",romaji:"wa",script:"katakana"},{jp:"ヲ",romaji:"wo",script:"katakana"},{jp:"ン",romaji:"n",script:"katakana"}
     ];
     const kana = [...hiragana, ...katakana];
+    const kanaChartRows = [
+      {label:"V", sounds:["a","i","u","e","o"]},
+      {label:"K", sounds:["ka","ki","ku","ke","ko"]},
+      {label:"S", sounds:["sa","shi","su","se","so"]},
+      {label:"T", sounds:["ta","chi","tsu","te","to"]},
+      {label:"N", sounds:["na","ni","nu","ne","no"]},
+      {label:"H", sounds:["ha","hi","fu","he","ho"]},
+      {label:"M", sounds:["ma","mi","mu","me","mo"]},
+      {label:"Y", sounds:["ya",null,"yu",null,"yo"]},
+      {label:"R", sounds:["ra","ri","ru","re","ro"]},
+      {label:"W", sounds:["wa",null,null,null,"wo"]},
+      {label:"N", sounds:["n",null,null,null,null]}
+    ];
 
     // The 214 traditional radicals, ordered by Kangxi radical number. Meanings and
     // Japanese names follow Kanji Alive's radical reference; glyphs use Unicode's
@@ -1097,7 +1114,17 @@ flute|やく|yaku`.trim();
       const dark = document.body.classList.contains("dark");
       const start = dark ? [35,45,42] : [250,248,243];
       const end = [78,166,107];
-      list.forEach(item => {
+      const bySound = new Map(list.map(item => [item.romaji, item]));
+      ["", "A", "I", "U", "E", "O"].forEach(label => {
+        const axis = document.createElement("div"); axis.className = "heat-axis"; axis.textContent = label; axis.setAttribute("aria-hidden", "true"); target.appendChild(axis);
+      });
+      kanaChartRows.forEach(row => {
+        const rowLabel = document.createElement("div"); rowLabel.className = "heat-row-label"; rowLabel.textContent = row.label; rowLabel.setAttribute("aria-hidden", "true"); target.appendChild(rowLabel);
+        row.sounds.forEach(sound => {
+          const item = sound ? bySound.get(sound) : null;
+          if (!item) {
+            const blank = document.createElement("div"); blank.className = "heat-blank"; blank.setAttribute("aria-hidden", "true"); target.appendChild(blank); return;
+          }
         const mastery = masteryPercent(item.jp), ratio = mastery / 100;
         const rgb = start.map((value, colorIndex) => Math.round(value + (end[colorIndex] - value) * ratio));
         const cell = document.createElement("div"); cell.className = "heat-cell";
@@ -1107,6 +1134,7 @@ flute|やく|yaku`.trim();
         cell.setAttribute("aria-label", cell.title);
         cell.innerHTML = `<span>${item.jp}</span><small>${mastery}%</small>`;
         target.appendChild(cell);
+        });
       });
     }
     function renderProgress() {
