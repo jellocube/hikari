@@ -50,6 +50,16 @@
       opacity: .18;
       background-image: repeating-linear-gradient(0deg, transparent 0 5px, rgba(65,54,42,.035) 6px);
     }
+    .petal-layer { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .petal { position: absolute; top: -8vh; width: 11px; height: 8px; border-radius: 80% 12% 80% 12%; background: rgba(232,126,151,.55); box-shadow: 0 0 0 1px rgba(255,255,255,.18) inset; animation: petalFall 22s linear infinite; }
+    .petal:nth-child(1) { left: 7%; animation-duration: 24s; animation-delay: -5s; }
+    .petal:nth-child(2) { left: 21%; width: 8px; height: 6px; animation-duration: 19s; animation-delay: -14s; }
+    .petal:nth-child(3) { left: 38%; animation-duration: 27s; animation-delay: -9s; }
+    .petal:nth-child(4) { left: 55%; width: 9px; height: 7px; animation-duration: 21s; animation-delay: -17s; }
+    .petal:nth-child(5) { left: 69%; animation-duration: 29s; animation-delay: -2s; }
+    .petal:nth-child(6) { left: 82%; width: 8px; height: 6px; animation-duration: 23s; animation-delay: -12s; }
+    .petal:nth-child(7) { left: 94%; animation-duration: 26s; animation-delay: -20s; }
+    @keyframes petalFall { 0% { top: -8vh; opacity: 0; } 12% { opacity: .58; } 82% { opacity: .45; } 100% { top: 108vh; opacity: 0; } }
     body.dark {
       --ink: #f4f0e8;
       --muted: #aeb8b4;
@@ -130,8 +140,8 @@
     }
     .quiet-btn { cursor: pointer; }
     .quiet-btn:hover { color: var(--ink); border-color: rgba(23,42,43,.28); }
-    .screen { display: none; animation: screenIn .38s ease both; }
-    .screen.active { display: block; }
+    .screen { display: none; }
+    .screen.active { display: block; animation: screenIn .45s ease both; }
     @keyframes screenIn { from { opacity: 0; } to { opacity: 1; } }
 
     .primary-btn {
@@ -237,6 +247,13 @@
     .mnemonic-panel { width: min(470px, 100%); margin: 16px auto 0; padding: 14px 18px; border: 1px solid rgba(213,163,72,.28); border-radius: 16px; background: #fbf3df; text-align: left; }
     .mnemonic-panel span { color: #8d6828; font-size: 9px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
     .mnemonic-panel p { margin: 4px 0 0; color: #594a30; font-size: 14px; }
+    .kanji-panel { width: min(590px, 100%); margin: 16px auto 0; padding: 15px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); text-align: left; }
+    .kanji-panel > strong { display: block; margin-bottom: 8px; color: var(--red-dark); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+    .kanji-part-row { display: grid; grid-template-columns: 42px 1fr; gap: 11px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); }
+    .kanji-part-row:first-of-type { border-top: 0; }
+    .kanji-part-glyph { font-family: var(--serif); font-size: 29px; line-height: 1; }
+    .kanji-part-copy { color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .kanji-part-copy b { color: var(--ink); }
     [hidden] { display: none !important; }
     .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
     .answer {
@@ -319,6 +336,7 @@
     .motion-toggle { border: 0; color: var(--muted); background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
     .motion-off *, .motion-off *::before, .motion-off *::after { animation: none !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    .motion-off .petal-layer { display: none; }
 
     body.dark .mode-card:nth-child(2) .mode-icon,
     body.dark .mode-card:nth-child(3) .mode-icon,
@@ -331,6 +349,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .petal-layer { display: none; }
     }
     @media (max-width: 900px) {
       .mode-grid { grid-template-columns: repeat(2, 1fr); }
@@ -367,6 +386,7 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to the game</a>
+  <div class="petal-layer" aria-hidden="true"><span class="petal"></span><span class="petal"></span><span class="petal"></span><span class="petal"></span><span class="petal"></span><span class="petal"></span><span class="petal"></span></div>
 
   <div class="shell">
     <header class="topbar">
@@ -454,8 +474,10 @@
             <div class="question-tools">
               <button class="speak-btn" type="button" id="speakBtn" aria-label="Hear Japanese pronunciation">♪ Hear it</button>
               <button class="hint-btn" type="button" id="hintBtn" aria-expanded="false" aria-controls="mnemonicPanel" hidden>？ Need a hint?</button>
+              <button class="hint-btn" type="button" id="kanjiPartsBtn" aria-expanded="false" aria-controls="kanjiPanel" hidden>部 Kanji parts</button>
             </div>
             <div class="mnemonic-panel" id="mnemonicPanel" hidden><span>Memory hint</span><p id="mnemonicText"></p></div>
+            <div class="kanji-panel" id="kanjiPanel" hidden><strong id="kanjiPanelTitle">Kanji parts</strong><div id="kanjiPanelContent"></div></div>
           </div>
           <div class="answers" id="answers" aria-label="Answer choices"></div>
           <div class="question-utilities"><button type="button" id="dontKnowBtn">Don’t know</button><button type="button" id="skipBtn">Skip</button></div>
@@ -490,13 +512,13 @@
           <button class="back-btn" type="button" data-go="home">← Back to paths</button>
           <div class="progress-intro"><div><h2 class="progress-heading" id="referenceTitle">Reference library</h2><p>Browse every word, kana character, and radical currently used in Hikari.</p></div></div>
           <div class="reference-controls"><div class="reference-tabs" role="tablist" aria-label="Reference type"><button class="reference-tab active" type="button" data-reference="words">Words</button><button class="reference-tab" type="button" data-reference="hiragana">Hiragana</button><button class="reference-tab" type="button" data-reference="katakana">Katakana</button><button class="reference-tab" type="button" data-reference="radicals">Radicals</button></div><input class="reference-search" id="referenceSearch" type="search" placeholder="Search reference…" aria-label="Search reference"></div>
-          <p class="reference-note" id="referenceNote" hidden>Radical meanings and Japanese names follow <a href="https://kanjialive.com/214-traditional-kanji-radicals/" target="_blank" rel="noreferrer">Kanji Alive’s 214 traditional radicals</a>.</p>
+          <p class="reference-note" id="referenceNote" hidden></p>
           <div class="table-shell"><table class="reference-table"><thead id="referenceHead"></thead><tbody id="referenceBody"></tbody></table></div>
         </div>
       </section>
     </main>
 
-    <footer><span>光 Hikari · learn at your own pace</span><button class="motion-toggle" type="button" id="motionToggle">Pause fades</button></footer>
+    <footer><span>光 Hikari · learn at your own pace</span><button class="motion-toggle" type="button" id="motionToggle">Pause animation</button></footer>
   </div>
 
   <script>
@@ -907,6 +929,49 @@ flute|やく|yaku`.trim();
       return {number, jp:String.fromCodePoint(0x2f00 + index), name, romaji, en, strokes, level:strokes <= 4 ? 1 : strokes <= 8 ? 2 : 3};
     });
 
+    const radicalVariantForms = {9:"亻 · 𠆢",18:"刂",61:"忄 · ⺗",64:"扌",85:"氵 · 氺",86:"灬",87:"爫",93:"牜",94:"犭 · ⺨",96:"王",113:"礻",120:"糹",122:"罒",123:"⺶",130:"月",140:"艹",145:"衤",149:"訁",162:"辶 · ⻌",163:"阝 (right)",170:"阝 (left)",173:"⻗",184:"飠"};
+    const combinedRadicalParts = {45:["凵","丿"],55:["十","丿"],62:["弋","丿"],65:["十","又"],66:["卜","又"],67:["亠","乂"],78:["一","夕"],79:["几","又"],92:["亅","丿"],94:["大","丶"],95:["亠","幺"],96:["王","丶"],97:["丿","厶"],103:["卜","人"],110:["予","丿"],115:["丿","木"],116:["宀","八"],122:["冂","乂"],125:["耂","匕"],127:["丿","未"],129:["⺕","丨"],133:["厶","土"],135:["千","口"],136:["夕","㐄"],139:["𠂊","巴"],147:["目","儿"],154:["目","八"],156:["土","龰"],157:["口","龰"],160:["立","十"],163:["口","巴"],164:["西","一"],165:["丿","米"],170:["𠂤","十"],171:["⺕","氺"],179:["非","一"],180:["立","日"],186:["禾","日"],190:["長","彡"],199:["來","夂"],200:["广","林"],203:["里","灬"],207:["壴","支"],209:["自","畀"],213:["𠂊","⺕"]};
+    radicals.forEach(item => {
+      item.variants = radicalVariantForms[item.number] || "—";
+      item.combinedParts = combinedRadicalParts[item.number] || [];
+      item.hint = item.combinedParts.length ? `Visible shape: ${item.combinedParts.join(" + ")}.` : "";
+    });
+
+    const radicalGlosses = {
+      "頁":{name:"おおがい",romaji:"ōgai",meaning:"head / page"}, "目":{name:"め",romaji:"me",meaning:"eye"}, "人":{name:"ひと",romaji:"hito",meaning:"person"},
+      "艮":{name:"こん",romaji:"kon",meaning:"boundary"}, "心":{name:"こころ",romaji:"kokoro",meaning:"heart / mind / spirit"}, "禾":{name:"のぎへん",romaji:"nogihen",meaning:"grain"},
+      "犬":{name:"いぬ",romaji:"inu",meaning:"dog / beast"}, "水":{name:"みず",romaji:"mizu",meaning:"water"}, "食":{name:"しょく",romaji:"shoku",meaning:"food / eating"},
+      "寸":{name:"すん",romaji:"sun",meaning:"inch / measure"}, "口":{name:"くち",romaji:"kuchi",meaning:"mouth"}, "艸":{name:"くさ",romaji:"kusa",meaning:"grass / plant"},
+      "木":{name:"き",romaji:"ki",meaning:"tree / wood"}, "魚":{name:"うお",romaji:"uo",meaning:"fish"}, "酉":{name:"ひよみのとり",romaji:"hiyomi no tori",meaning:"sake jar"},
+      "火":{name:"ひ",romaji:"hi",meaning:"fire"}, "甘":{name:"あまい",romaji:"amai",meaning:"sweet"}, "干":{name:"かん",romaji:"kan",meaning:"dry / shield"},
+      "大":{name:"だい",romaji:"dai",meaning:"large / big"}, "豆":{name:"まめ",romaji:"mame",meaning:"bean"}, "肉":{name:"にく",romaji:"niku",meaning:"flesh / meat"},
+      "糸":{name:"いと",romaji:"ito",meaning:"thread"}, "手":{name:"て",romaji:"te",meaning:"hand"}, "己":{name:"おのれ",romaji:"onore",meaning:"self"},
+      "刀":{name:"かたな",romaji:"katana",meaning:"knife / sword"}, "身":{name:"み",romaji:"mi",meaning:"body"}, "廾":{name:"にじゅうあし",romaji:"nijūashi",meaning:"folded hands"},
+      "言":{name:"げん",romaji:"gen",meaning:"words / speech"}, "士":{name:"さむらい",romaji:"samurai",meaning:"scholar / samurai"}, "子":{name:"こ",romaji:"ko",meaning:"child"},
+      "生":{name:"うまれる",romaji:"umareru",meaning:"birth / life"}, "匸":{name:"かくしがまえ",romaji:"kakushigamae",meaning:"conceal / hide"}, "老":{name:"おいかんむり",romaji:"oikanmuri",meaning:"old age"},
+      "儿":{name:"ひとあし",romaji:"hitoashi",meaning:"human legs"}, "田":{name:"た",romaji:"ta",meaning:"rice paddy"}, "穴":{name:"あな",romaji:"ana",meaning:"hole / cave"},
+      "牛":{name:"うし",romaji:"ushi",meaning:"cow"}, "女":{name:"おんな",romaji:"onna",meaning:"woman"}, "示":{name:"しめす",romaji:"shimesu",meaning:"altar / ritual"},
+      "辵":{name:"しんにょう",romaji:"shinnyō",meaning:"road / advance"}, "雨":{name:"あめ",romaji:"ame",meaning:"rain"}, "月":{name:"つき",romaji:"tsuki",meaning:"moon / month"}
+    };
+
+    const kanjiParts = {
+      "願":{r:"頁",c:["原","頁"]}, "真":{r:"目",c:["十","具"]}, "偽":{r:"人",c:["亻","為"]}, "良":{r:"艮",c:["艮"]}, "悪":{r:"心",c:["亜","心"]},
+      "私":{r:"禾",c:["禾","厶"]}, "何":{r:"人",c:["亻","可"]}, "猫":{r:"犬",c:["犭","苗"]}, "水":{r:"水",c:["水"]}, "飯":{r:"食",c:["飠","反"]},
+      "寿":{r:"寸",c:["三","丿","寸"]}, "司":{r:"口",c:["一","口"]}, "茶":{r:"艸",c:["艹","人","木"]}, "桃":{r:"木",c:["木","兆"]}, "鮭":{r:"魚",c:["魚","圭"]},
+      "酒":{r:"酉",c:["氵","酉"]}, "煎":{r:"火",c:["前","灬"]}, "甘":{r:"甘",c:["甘"]}, "梅":{r:"木",c:["木","毎"]}, "干":{r:"干",c:["干"]},
+      "天":{r:"大",c:["一","大"]}, "味":{r:"口",c:["口","未"]}, "噌":{r:"口",c:["口","曽"]}, "豆":{r:"豆",c:["豆"]}, "腐":{r:"肉",c:["府","肉"]},
+      "納":{r:"糸",c:["糸","内"]}, "握":{r:"手",c:["扌","屋"]}, "巻":{r:"己",c:["𠔉","己"]}, "手":{r:"手",c:["手"]}, "刺":{r:"刀",c:["朿","刂"]},
+      "身":{r:"身",c:["身"]}, "弁":{r:"廾",c:["厶","廾"]}, "護":{r:"言",c:["言","蒦"]}, "士":{r:"士",c:["士"]}, "学":{r:"子",c:["⺍","冖","子"]},
+      "生":{r:"生",c:["生"]}, "人":{r:"人",c:["人"]}, "医":{r:"匸",c:["匸","矢"]}, "者":{r:"老",c:["耂","日"]}, "侍":{r:"人",c:["亻","寺"]},
+      "忍":{r:"心",c:["刃","心"]}, "先":{r:"儿",c:["⺧","儿"]}, "桜":{r:"木",c:["木","⺍","女"]}, "漫":{r:"水",c:["氵","曼"]}, "画":{r:"田",c:["一","由","凵"]},
+      "空":{r:"穴",c:["穴","工"]}, "着":{r:"目",c:["羊","目"]}, "物":{r:"牛",c:["牜","勿"]}, "折":{r:"手",c:["扌","斤"]}, "紙":{r:"糸",c:["糸","氏"]},
+      "和":{r:"口",c:["禾","口"]}, "好":{r:"女",c:["女","子"]}, "禅":{r:"示",c:["礻","単"]}, "悟":{r:"心",c:["忄","吾"]}, "道":{r:"辵",c:["首","辶"]},
+      "合":{r:"口",c:["亼","口"]}, "掌":{r:"手",c:["尚","手"]}, "霊":{r:"雨",c:["雨","一","亚"]}, "月":{r:"月",c:["月"]}
+    };
+    function kanjiBreakdowns(text) { return [...text].map(character => ({character, ...(kanjiParts[character] || {})})).filter(item => item.r); }
+    function kanjiPartsSummary(text) { return kanjiBreakdowns(text).map(item => { const gloss = radicalGlosses[item.r]; return `${item.character}: ${item.r} ${gloss?.meaning || "radical"} (${item.c.join(" + ")})`; }).join(" · "); }
+    vocabulary.forEach(item => { item.parts = kanjiPartsSummary(item.jp); });
+
     const modeNames = {translations:"Translations", vocabulary:"Vocabulary", alphabets:"Alphabets", radicals:"Radicals"};
     const defaultStats = {xp:0, questions:0, correct:0, bestStreak:0, history:{}, kanaStudy:{}};
     let stats = loadStats();
@@ -1027,6 +1092,30 @@ flute|やく|yaku`.trim();
       const reading = showRomaji ? `${item.kana} · ${item.romaji}` : item.kana;
       return {item, direction, answer:item.en, display:item.jp, reading, prompt:"What does this mean?", choices:choiceSet(item.en, pool.map(value => value.en))};
     }
+    function renderKanjiHelp() {
+      const panel = document.getElementById("kanjiPanel");
+      const content = document.getElementById("kanjiPanelContent");
+      panel.hidden = false;
+      content.innerHTML = "";
+      if (selectedMode === "radicals") {
+        document.getElementById("kanjiPanelTitle").textContent = "Radical hint";
+        const row = document.createElement("div"); row.className = "kanji-part-row";
+        const glyph = document.createElement("span"); glyph.className = "kanji-part-glyph"; glyph.textContent = current.item.jp;
+        const copy = document.createElement("span"); copy.className = "kanji-part-copy"; copy.textContent = current.item.hint;
+        row.append(glyph, copy); content.appendChild(row); return;
+      }
+      document.getElementById("kanjiPanelTitle").textContent = "Kanji parts";
+      kanjiBreakdowns(current.item.jp).forEach(item => {
+        const gloss = radicalGlosses[item.r];
+        const row = document.createElement("div"); row.className = "kanji-part-row";
+        const glyph = document.createElement("span"); glyph.className = "kanji-part-glyph"; glyph.textContent = item.character;
+        const copy = document.createElement("span"); copy.className = "kanji-part-copy";
+        const lead = document.createElement("b"); lead.textContent = `${item.r} · ${gloss.name} (${gloss.romaji})`;
+        copy.append(lead, document.createTextNode(` is the dictionary radical, meaning “${gloss.meaning}.” Visible structure: ${item.c.join(" + ")}.`));
+        row.append(glyph, copy); content.appendChild(row);
+      });
+      panel.hidden = false;
+    }
     function renderQuestion() {
       if (index >= round.length) { finishRound(); return; }
       locked = false;
@@ -1044,6 +1133,12 @@ flute|やく|yaku`.trim();
       hintButton.textContent = "？ Need a hint?";
       mnemonicPanel.hidden = true;
       document.getElementById("mnemonicText").textContent = hasHint ? current.item.mnemonic : "";
+      const partsButton = document.getElementById("kanjiPartsBtn");
+      const hasParts = (selectedMode === "radicals" && current.item.combinedParts.length > 1) || (selectedMode === "translations" && kanjiBreakdowns(current.item.jp).length > 0);
+      partsButton.hidden = !hasParts;
+      partsButton.textContent = selectedMode === "radicals" ? "部 Radical hint" : "部 Kanji parts";
+      partsButton.setAttribute("aria-expanded", "false");
+      document.getElementById("kanjiPanel").hidden = true;
       document.getElementById("progressFill").style.width = `${((index + 1) / round.length) * 100}%`;
       document.getElementById("roundXp").textContent = roundXp + " XP";
       const answers = document.getElementById("answers");
@@ -1152,14 +1247,18 @@ flute|やく|yaku`.trim();
     }
     function escapeHTML(value) { return String(value ?? "").replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[character]); }
     function referenceConfig() {
-      if (referenceType === "words") return {data:vocabulary, columns:[["jp","Japanese"],["kana","Reading"],["romaji","Romaji"],["en","Meaning"],["cat","Category"],["subcat","Subcategory"]]};
-      if (referenceType === "radicals") return {data:radicals, columns:[["number","No."],["jp","Radical"],["strokes","Strokes"],["name","Japanese name"],["romaji","Romaji"],["en","Meaning"],["level","Level"]]};
+      if (referenceType === "words") return {data:vocabulary, columns:[["jp","Japanese"],["kana","Reading"],["romaji","Romaji"],["en","Meaning"],["parts","Kanji radicals"],["cat","Category"],["subcat","Subcategory"]]};
+      if (referenceType === "radicals") return {data:radicals, columns:[["number","No."],["jp","Radical"],["strokes","Strokes"],["name","Japanese name"],["romaji","Romaji"],["en","Meaning"],["variants","Common forms"],["hint","Combined shape"],["level","Level"]]};
       const data = referenceType === "hiragana" ? hiragana : katakana;
       return {data, columns:[["jp","Character"],["romaji","Sound"],["mnemonic","Mnemonic"]]};
     }
     function renderReference() {
       const config = referenceConfig();
-      document.getElementById("referenceNote").hidden = referenceType !== "radicals";
+      const note = document.getElementById("referenceNote");
+      note.hidden = referenceType !== "radicals" && referenceType !== "words";
+      note.innerHTML = referenceType === "radicals"
+        ? 'Radical meanings and Japanese names follow <a href="https://kanjialive.com/214-traditional-kanji-radicals/" target="_blank" rel="noreferrer">Kanji Alive’s 214 traditional radicals</a>. Combined-shape notes are adapted from <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noreferrer">KanjiVG</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>) and never reveal the quiz answer.'
+        : 'Kanji structures are adapted from <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noreferrer">KanjiVG</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>). “Radical” means the dictionary indexing radical; the other shapes shown are visible components.';
       if (!config.columns.some(([key]) => key === referenceSort)) referenceSort = config.columns[0][0];
       const query = document.getElementById("referenceSearch").value.trim().toLowerCase();
       const rows = config.data.filter(item => Object.values(item).join(" ").toLowerCase().includes(query)).sort((a,b) => String(a[referenceSort] || "").localeCompare(String(b[referenceSort] || ""), undefined, {numeric:true}) * (referenceAscending ? 1 : -1));
@@ -1202,6 +1301,7 @@ flute|やく|yaku`.trim();
     document.getElementById("skipBtn").addEventListener("click", skipQuestion);
     document.getElementById("speakBtn").addEventListener("click", speak);
     document.getElementById("hintBtn").addEventListener("click", event => { const panel = document.getElementById("mnemonicPanel"); panel.hidden = !panel.hidden; event.currentTarget.setAttribute("aria-expanded", String(!panel.hidden)); event.currentTarget.textContent = panel.hidden ? "？ Need a hint?" : "Hide hint"; });
+    document.getElementById("kanjiPartsBtn").addEventListener("click", event => { const panel = document.getElementById("kanjiPanel"); if (panel.hidden) renderKanjiHelp(); else panel.hidden = true; event.currentTarget.setAttribute("aria-expanded", String(!panel.hidden)); event.currentTarget.textContent = panel.hidden ? (selectedMode === "radicals" ? "部 Radical hint" : "部 Kanji parts") : "Hide parts"; });
     document.addEventListener("keydown", event => {
       if (!document.getElementById("gameScreen").classList.contains("active")) return;
       if (!locked && ["1","2","3","4"].includes(event.key)) document.querySelectorAll(".answer")[Number(event.key)-1]?.click();
@@ -1215,7 +1315,7 @@ flute|やく|yaku`.trim();
     themeToggle.addEventListener("click", () => { document.body.classList.toggle("dark"); localStorage.setItem("hikariTheme", document.body.classList.contains("dark") ? "dark" : "light"); updateThemeLabel(); if (document.getElementById("progressScreen").classList.contains("active")) renderProgress(); });
     const motionToggle = document.getElementById("motionToggle");
     if (localStorage.getItem("hikariMotion") === "off") document.body.classList.add("motion-off");
-    function updateMotionLabel() { motionToggle.textContent = document.body.classList.contains("motion-off") ? "Resume fades" : "Pause fades"; }
+    function updateMotionLabel() { motionToggle.textContent = document.body.classList.contains("motion-off") ? "Resume animation" : "Pause animation"; }
     motionToggle.addEventListener("click", () => { document.body.classList.toggle("motion-off"); localStorage.setItem("hikariMotion", document.body.classList.contains("motion-off") ? "off" : "on"); updateMotionLabel(); });
     updateThemeLabel(); updateMotionLabel(); updateHeader(); updateSetupUI();
   </script>

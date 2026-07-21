@@ -42,6 +42,10 @@ test("standalone index includes the complete accessible game", async () => {
   assert.match(html, /prefers-reduced-motion:\s*reduce/);
   assert.match(html, /hikariMotion/);
   assert.match(html, /@keyframes screenIn \{ from \{ opacity: 0; \} to \{ opacity: 1; \} \}/);
+  assert.match(html, /\.screen\.active \{ display: block; animation: screenIn/);
+  assert.match(html, /@keyframes petalFall/);
+  assert.match(html, /class="petal-layer"/);
+  assert.match(html, /\.motion-off \.petal-layer \{ display: none; \}/);
   assert.doesNotMatch(html, /@keyframes[^}]+translate/i);
   assert.match(html, /speechSynthesis/);
   assert.match(html, /localStorage/);
@@ -78,6 +82,20 @@ test("standalone index includes the complete accessible game", async () => {
   assert.match(html, /At least one direction stays on/);
   assert.match(html, /radicals\.filter\(item => level === 3 \|\| item\.level <= level\)/);
   assert.match(html, /Kanji Alive’s 214 traditional radicals/);
+  assert.match(html, /id="kanjiPartsBtn"/);
+  assert.match(html, /const kanjiParts = \{/);
+  assert.match(html, /Kanji radicals/);
+  assert.match(html, /Combined shape/);
+  assert.match(html, /selectedMode === "radicals" && current\.item\.combinedParts\.length > 1/);
+  assert.match(html, /item\.hint = item\.combinedParts\.length \? `Visible shape:/);
+  assert.doesNotMatch(html, /item\.hint =[^\n]*item\.en/);
+  assert.match(html, /KanjiVG/);
+
+  const vocabularyBlock = html.match(/const vocabulary = \[([\s\S]*?)\n    \];/)?.[1] ?? "";
+  const vocabularyKanji = new Set([...vocabularyBlock.matchAll(/jp:"([^"]+)"/g)].flatMap(([, word]) => [...word].filter((character) => /[一-龯]/.test(character))));
+  const partsBlock = html.match(/const kanjiParts = \{([\s\S]*?)\n    \};/)?.[1] ?? "";
+  const mappedKanji = new Set([...partsBlock.matchAll(/"([一-龯])":\{r:/g)].map(([, character]) => character));
+  assert.deepEqual([...vocabularyKanji].filter((character) => !mappedKanji.has(character)), []);
 
   const radicalRows = html.match(/const radicalSource = `([\s\S]*?)`\.trim\(\);/)?.[1].trim().split("\n");
   assert.equal(radicalRows?.length, 214);
