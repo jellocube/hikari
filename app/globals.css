@@ -1,0 +1,26 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  background: #f7f3eb;
+}
+
+.game-frame,
+.game-iframe {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  border: 0;
+}
+
+.game-iframe {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+}

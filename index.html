@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f3eb">
+  <meta name="description" content="A calm and playful Japanese vocabulary game.">
+  <title>Hikari — Japanese Learning Game</title>
+  <style>
+    :root {
+      --ink: #172a2b;
+      --muted: #66726f;
+      --paper: #f7f3eb;
+      --paper-2: #fffdf8;
+      --red: #c8344a;
+      --red-dark: #9e2438;
+      --blush: #f5dce0;
+      --sage: #b8cdbf;
+      --sage-dark: #47705b;
+      --gold: #d5a348;
+      --line: rgba(23, 42, 43, .12);
+      --shadow: 0 22px 60px rgba(39, 46, 42, .1);
+      --radius: 26px;
+      --serif: Georgia, "Yu Mincho", "Hiragino Mincho ProN", serif;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255,255,255,.95), transparent 30%),
+        linear-gradient(135deg, #f8f5ee 0%, #f3eee4 100%);
+      font-family: var(--sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .18;
+      background-image: repeating-linear-gradient(0deg, transparent 0 5px, rgba(65,54,42,.035) 6px);
+    }
+    button, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(200, 52, 74, .35);
+      outline-offset: 3px;
+    }
+    .skip-link {
+      position: fixed;
+      top: -80px;
+      left: 18px;
+      z-index: 100;
+      padding: 10px 16px;
+      border-radius: 12px;
+      color: white;
+      background: var(--ink);
+    }
+    .skip-link:focus { top: 18px; }
+    .shell { position: relative; z-index: 1; width: min(1180px, calc(100% - 36px)); margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 84px;
+      gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; border: 0; background: none; cursor: pointer; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      color: white;
+      background: var(--red);
+      box-shadow: 0 9px 22px rgba(200,52,74,.23);
+      font-family: var(--serif);
+      font-size: 21px;
+    }
+    .brand-copy { display: grid; text-align: left; line-height: 1; }
+    .brand-copy strong { font-family: var(--serif); font-size: 21px; letter-spacing: .04em; }
+    .brand-copy small { margin-top: 5px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .top-actions { display: flex; align-items: center; gap: 9px; }
+    .streak-pill, .quiet-btn, .xp-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,253,248,.78);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 750;
+      backdrop-filter: blur(10px);
+    }
+    .quiet-btn { cursor: pointer; }
+    .quiet-btn:hover { color: var(--ink); border-color: rgba(23,42,43,.28); }
+    .screen { display: none; animation: screenIn .55s ease both; }
+    .screen.active { display: block; }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.12fr .88fr;
+      align-items: center;
+      min-height: 440px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.75);
+      border-radius: 38px;
+      background: rgba(255,253,248,.72);
+      box-shadow: var(--shadow);
+    }
+    .hero-copy { position: relative; z-index: 2; padding: 58px 24px 58px 62px; }
+    .eyebrow { display: flex; align-items: center; gap: 9px; margin-bottom: 18px; color: var(--red-dark); font-size: 12px; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+    h1 { max-width: 640px; margin: 0; font-family: var(--serif); font-size: clamp(46px, 7vw, 82px); font-weight: 500; letter-spacing: -.045em; line-height: .98; }
+    h1 em { color: var(--red); font-style: normal; }
+    .hero-copy p { max-width: 570px; margin: 24px 0 30px; color: var(--muted); font-size: 17px; }
+    .primary-btn, .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      gap: 10px;
+      padding: 13px 21px;
+      border-radius: 16px;
+      cursor: pointer;
+      font-weight: 850;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .primary-btn { border: 1px solid var(--red); color: white; background: var(--red); box-shadow: 0 14px 26px rgba(200,52,74,.23); }
+    .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 18px 32px rgba(200,52,74,.28); }
+    .secondary-btn { border: 1px solid var(--line); background: rgba(255,255,255,.66); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; }
+    .sun-stage { position: relative; min-height: 440px; overflow: hidden; }
+    .sun {
+      position: absolute;
+      top: 50%;
+      left: 48%;
+      width: min(31vw, 340px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--red);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 30px 70px rgba(200,52,74,.18);
+      animation: breathe 9s ease-in-out infinite;
+    }
+    .sun::after {
+      content: "ひかり";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: rgba(255,255,255,.9);
+      font-family: var(--serif);
+      font-size: clamp(28px, 4vw, 48px);
+      letter-spacing: .12em;
+    }
+    .branch { position: absolute; right: -10px; bottom: 42px; width: 70%; height: 2px; background: #785c4e; transform: rotate(-12deg); transform-origin: right; opacity: .58; }
+    .branch::before, .branch::after { content: ""; position: absolute; width: 42%; height: 1px; background: inherit; right: 20%; transform-origin: right; }
+    .branch::before { transform: rotate(31deg); }
+    .branch::after { transform: rotate(-28deg); }
+    @keyframes breathe { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.035); } }
+
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin: 54px 2px 20px; }
+    .section-head h2, .game-heading, .progress-heading { margin: 0; font-family: var(--serif); font-size: clamp(28px, 4vw, 42px); font-weight: 500; letter-spacing: -.025em; }
+    .section-head p { margin: 7px 0 0; color: var(--muted); }
+    .mode-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 13px; }
+    .mode-card {
+      position: relative;
+      min-height: 210px;
+      padding: 22px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      text-align: left;
+      background: rgba(255,253,248,.75);
+      cursor: pointer;
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+    .mode-card:hover, .mode-card.selected { transform: translateY(-4px); border-color: rgba(200,52,74,.38); box-shadow: 0 16px 36px rgba(40,48,43,.1); }
+    .mode-card.selected::after { content: "Selected"; position: absolute; top: 15px; right: 15px; padding: 5px 8px; border-radius: 999px; color: var(--red-dark); background: var(--blush); font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+    .mode-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 23px; border-radius: 15px; background: var(--blush); font-family: var(--serif); font-size: 22px; }
+    .mode-card:nth-child(2) .mode-icon { background: #dceadd; }
+    .mode-card:nth-child(3) .mode-icon { background: #f3e4bd; }
+    .mode-card:nth-child(4) .mode-icon { background: #dedff0; }
+    .mode-card:nth-child(5) .mode-icon { background: #e4ddd2; }
+    .mode-card h3 { margin: 0 0 7px; font-size: 16px; }
+    .mode-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .mode-card .arrow { position: absolute; right: 18px; bottom: 16px; color: var(--red); }
+
+    .setup-panel {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 22px;
+      align-items: end;
+      margin: 26px 0 66px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,253,248,.74);
+    }
+    .setup-label { display: block; margin-bottom: 11px; color: var(--muted); font-size: 11px; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      min-height: 38px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .chip.active { color: white; border-color: var(--ink); background: var(--ink); }
+    .setup-side { display: flex; align-items: end; gap: 10px; }
+    .select-wrap { display: grid; gap: 8px; }
+    .select-wrap label { color: var(--muted); font-size: 10px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    select { min-height: 52px; padding: 0 40px 0 14px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); background: white; }
+
+    .game-wrap { width: min(790px, 100%); margin: 26px auto 70px; }
+    .game-topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
+    .back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 0; border: 0; color: var(--muted); background: none; cursor: pointer; font-weight: 750; }
+    .progress-track { width: 100%; height: 8px; margin: 0 0 34px; overflow: hidden; border-radius: 99px; background: #e5dfd5; }
+    .progress-fill { width: 10%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--red), #df7b89); transition: width .5s ease; }
+    .question-card {
+      position: relative;
+      min-height: 330px;
+      padding: 45px 36px 35px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.75);
+      border-radius: 34px;
+      background: rgba(255,253,248,.88);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .question-card::before { content: ""; position: absolute; top: -110px; right: -100px; width: 230px; height: 230px; border-radius: 50%; background: rgba(200,52,74,.06); }
+    .question-kicker { color: var(--muted); font-size: 11px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    .question-prompt { margin: 13px 0 0; color: var(--muted); font-size: 16px; }
+    .question-main { margin: 18px 0 4px; font-family: var(--serif); font-size: clamp(48px, 10vw, 78px); font-weight: 500; line-height: 1.12; }
+    .question-reading { min-height: 26px; margin: 8px 0 20px; color: var(--muted); font-size: 16px; letter-spacing: .03em; }
+    .speak-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; background: white; cursor: pointer; font-size: 12px; font-weight: 800; }
+    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .answer {
+      position: relative;
+      min-height: 72px;
+      padding: 15px 18px 15px 54px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,253,248,.8);
+      text-align: left;
+      cursor: pointer;
+      font-weight: 750;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .answer:hover:not(:disabled) { transform: translateY(-2px); border-color: rgba(23,42,43,.35); }
+    .answer-key { position: absolute; left: 16px; top: 50%; display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); transform: translateY(-50%); font-size: 11px; }
+    .answer.correct { border-color: #75a386; background: #e3f0e7; }
+    .answer.wrong { border-color: #d8828c; background: #f7e2e4; }
+    .answer:disabled { cursor: default; }
+    .feedback {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 16px;
+      padding: 17px 19px;
+      border-radius: 18px;
+      background: #e3f0e7;
+    }
+    .feedback.show { display: flex; animation: feedbackIn .35s ease both; }
+    .feedback.bad { background: #f7e2e4; }
+    .feedback strong { display: block; margin-bottom: 2px; }
+    .feedback small { color: var(--muted); }
+    @keyframes feedbackIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    .progress-wrap { width: min(960px, 100%); margin: 25px auto 70px; }
+    .progress-intro { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin: 18px 0 24px; }
+    .progress-intro p { margin: 7px 0 0; color: var(--muted); }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+    .stat-card { padding: 22px; border: 1px solid var(--line); border-radius: 22px; background: rgba(255,253,248,.78); }
+    .stat-card small { color: var(--muted); font-weight: 750; }
+    .stat-value { margin-top: 8px; font-family: var(--serif); font-size: 36px; }
+    .history-card { margin-top: 16px; padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); background: rgba(255,253,248,.78); }
+    .history-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .history-head h3 { margin: 0; font-family: var(--serif); font-size: 24px; }
+    .bars { display: flex; align-items: end; height: 180px; gap: 12px; margin-top: 28px; }
+    .bar-col { display: flex; flex: 1; height: 100%; flex-direction: column; align-items: center; justify-content: end; gap: 8px; color: var(--muted); font-size: 10px; }
+    .bar { width: min(38px, 100%); min-height: 10px; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, var(--red), #df8b97); transition: height .7s ease; }
+    .empty-state { padding: 28px 0 8px; color: var(--muted); text-align: center; }
+    footer { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 70px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .motion-toggle { border: 0; color: var(--muted); background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+    .petal { position: fixed; z-index: 0; top: -40px; width: 12px; height: 8px; border-radius: 80% 10% 80% 10%; background: rgba(222,139,153,.42); pointer-events: none; animation: petalFall 22s linear infinite; }
+    .petal:nth-child(2) { left: 18%; animation-duration: 27s; animation-delay: -13s; transform: scale(.7); }
+    .petal:nth-child(3) { left: 39%; animation-duration: 24s; animation-delay: -4s; }
+    .petal:nth-child(4) { left: 64%; animation-duration: 29s; animation-delay: -19s; transform: scale(.75); }
+    .petal:nth-child(5) { left: 83%; animation-duration: 25s; animation-delay: -8s; }
+    .petal:nth-child(6) { left: 94%; animation-duration: 31s; animation-delay: -22s; transform: scale(.65); }
+    @keyframes petalFall { 0% { transform: translate3d(0,-5vh,0) rotate(0deg); } 50% { transform: translate3d(28px,52vh,0) rotate(160deg); } 100% { transform: translate3d(-18px,108vh,0) rotate(320deg); } }
+    .motion-off *, .motion-off *::before, .motion-off *::after { animation: none !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    .motion-off .petal { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .petal { display: none; }
+    }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-copy { padding: 48px 38px 18px; }
+      .sun-stage { min-height: 290px; }
+      .sun { width: min(54vw, 280px); }
+      .mode-grid { grid-template-columns: repeat(2, 1fr); }
+      .mode-card:last-child { grid-column: span 2; min-height: 150px; }
+      .setup-panel { grid-template-columns: 1fr; }
+      .setup-side { justify-content: space-between; }
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 24px, 1180px); }
+      .topbar { min-height: 70px; }
+      .brand-copy small, .streak-label { display: none; }
+      .hero { border-radius: 28px; }
+      .hero-copy { padding: 38px 24px 8px; }
+      h1 { font-size: clamp(45px, 16vw, 66px); }
+      .hero-copy p { margin: 18px 0 24px; font-size: 15px; }
+      .sun-stage { min-height: 245px; }
+      .mode-grid { grid-template-columns: 1fr; }
+      .mode-card, .mode-card:last-child { grid-column: auto; min-height: 154px; }
+      .mode-icon { margin-bottom: 14px; }
+      .section-head { margin-top: 42px; }
+      .section-head > p { display: none; }
+      .setup-panel { padding: 20px; }
+      .setup-side { align-items: stretch; flex-direction: column; }
+      .answers { grid-template-columns: 1fr; }
+      .question-card { min-height: 280px; padding: 36px 20px 28px; }
+      .question-main { font-size: clamp(46px, 18vw, 68px); }
+      .feedback { align-items: stretch; flex-direction: column; }
+      .progress-intro { align-items: start; flex-direction: column; }
+      .stat-grid { grid-template-columns: 1fr 1fr; }
+      .stat-card { padding: 17px; }
+      .history-card { padding: 20px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the game</a>
+  <div aria-hidden="true">
+    <i class="petal" style="left:5%"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i>
+  </div>
+
+  <div class="shell">
+    <header class="topbar">
+      <button class="brand" type="button" data-go="home" aria-label="Hikari home">
+        <span class="brand-mark">光</span>
+        <span class="brand-copy"><strong>Hikari</strong><small>Japanese game edition</small></span>
+      </button>
+      <div class="top-actions">
+        <span class="streak-pill" title="Current streak"><span aria-hidden="true">◌</span><span class="streak-label">Streak</span> <b id="topStreak">0</b></span>
+        <button class="quiet-btn" type="button" data-go="progress">Progress</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="screen active" id="homeScreen" aria-labelledby="homeTitle">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow">Your daily Japanese garden</div>
+            <h1 id="homeTitle">Learn gently.<br><em>Remember deeply.</em></h1>
+            <p>Build vocabulary through short, thoughtful games. Choose your path, listen to each word, and let small daily wins bloom.</p>
+            <div class="hero-actions">
+              <button class="primary-btn" type="button" id="heroStart">Begin today’s lesson <span aria-hidden="true">→</span></button>
+              <button class="secondary-btn" type="button" data-go="progress">View my garden</button>
+            </div>
+          </div>
+          <div class="sun-stage" aria-hidden="true"><div class="sun"></div><div class="branch"></div></div>
+        </div>
+
+        <div class="section-head">
+          <div><h2>Choose your path</h2><p>Every path uses short rounds you can finish in a few quiet minutes.</p></div>
+          <p id="learnedCount">0 words practiced</p>
+        </div>
+
+        <div class="mode-grid" role="list" aria-label="Learning modes">
+          <button class="mode-card" type="button" data-mode="translations" role="listitem"><span class="mode-icon">文</span><h3>Translations</h3><p>Connect useful Japanese phrases with their natural English meanings.</p><span class="arrow">→</span></button>
+          <button class="mode-card selected" type="button" data-mode="vocabulary" role="listitem"><span class="mode-icon">語</span><h3>Vocabulary</h3><p>Learn everyday words across food, people, culture, animals, and more.</p><span class="arrow">→</span></button>
+          <button class="mode-card" type="button" data-mode="alphabets" role="listitem"><span class="mode-icon">あ</span><h3>Alphabets</h3><p>Recognize hiragana and katakana with calm, focused rounds.</p><span class="arrow">→</span></button>
+          <button class="mode-card" type="button" data-mode="radicals" role="listitem"><span class="mode-icon">部</span><h3>Radicals</h3><p>Meet the visual building blocks that give kanji shape and meaning.</p><span class="arrow">→</span></button>
+          <button class="mode-card" type="button" data-go="progress" role="listitem"><span class="mode-icon">育</span><h3>Progress</h3><p>Review your practice, accuracy, XP, and seven-day learning rhythm.</p><span class="arrow">→</span></button>
+        </div>
+
+        <div class="setup-panel">
+          <div>
+            <span class="setup-label">Vocabulary gardens</span>
+            <div class="chips" id="categoryChips">
+              <button class="chip active" type="button" data-category="All">All</button>
+              <button class="chip" type="button" data-category="Phrases">Phrases</button>
+              <button class="chip" type="button" data-category="Modifiers">Modifiers</button>
+              <button class="chip" type="button" data-category="Grammar">Grammar</button>
+              <button class="chip" type="button" data-category="Animals">Animals</button>
+              <button class="chip" type="button" data-category="Food">Food</button>
+              <button class="chip" type="button" data-category="People">People</button>
+              <button class="chip" type="button" data-category="Culture">Culture</button>
+              <button class="chip" type="button" data-category="Other">Other</button>
+            </div>
+          </div>
+          <div class="setup-side">
+            <div class="select-wrap"><label for="levelSelect">Skill level</label><select id="levelSelect"><option value="1">Sprout · Beginner</option><option value="2">Bloom · Growing</option><option value="3">Garden · Mixed</option></select></div>
+            <button class="primary-btn" type="button" id="setupStart">Start 10 questions</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="gameScreen" aria-labelledby="gameTitle">
+        <div class="game-wrap">
+          <div class="game-topline">
+            <button class="back-btn" type="button" data-go="home">← Back to paths</button>
+            <div class="xp-pill"><span id="roundMode">Vocabulary</span> · <b id="roundXp">0 XP</b></div>
+          </div>
+          <div class="progress-track" aria-label="Lesson progress"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="question-card" aria-live="polite">
+            <div class="question-kicker" id="questionCounter">Question 1 of 10</div>
+            <p class="question-prompt" id="questionPrompt">What does this mean?</p>
+            <h2 class="question-main" id="gameTitle" lang="ja">猫</h2>
+            <div class="question-reading" id="questionReading">ねこ · neko</div>
+            <button class="speak-btn" type="button" id="speakBtn" aria-label="Hear Japanese pronunciation">♪ Hear it</button>
+          </div>
+          <div class="answers" id="answers" aria-label="Answer choices"></div>
+          <div class="feedback" id="feedback" aria-live="polite">
+            <div><strong id="feedbackTitle">Beautiful!</strong><small id="feedbackCopy">猫 means cat.</small></div>
+            <button class="primary-btn" type="button" id="nextBtn">Continue →</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="progressScreen" aria-labelledby="progressTitle">
+        <div class="progress-wrap">
+          <button class="back-btn" type="button" data-go="home">← Back to paths</button>
+          <div class="progress-intro"><div><h2 class="progress-heading" id="progressTitle">Your learning garden</h2><p>Consistency matters more than speed. Every practiced word is progress.</p></div><button class="primary-btn" type="button" id="progressStart">Practice again →</button></div>
+          <div class="stat-grid">
+            <div class="stat-card"><small>Total XP</small><div class="stat-value" id="statXp">0</div></div>
+            <div class="stat-card"><small>Questions</small><div class="stat-value" id="statQuestions">0</div></div>
+            <div class="stat-card"><small>Accuracy</small><div class="stat-value" id="statAccuracy">—</div></div>
+            <div class="stat-card"><small>Best streak</small><div class="stat-value" id="statStreak">0</div></div>
+          </div>
+          <div class="history-card">
+            <div class="history-head"><h3>Seven-day rhythm</h3><small id="weekNote">Begin a lesson to plant today’s first seed.</small></div>
+            <div class="bars" id="historyBars" aria-label="Questions answered over the last seven days"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>光 Hikari · learn at your own pace</span><button class="motion-toggle" type="button" id="motionToggle">Pause gentle motion</button></footer>
+  </div>
+
+  <script>
+    const vocabulary = [
+      {jp:"どうぞ", kana:"どうぞ", romaji:"dōzo", en:"please / go ahead", cat:"Phrases", level:1},
+      {jp:"はい", kana:"はい", romaji:"hai", en:"yes", cat:"Phrases", level:1},
+      {jp:"いいえ", kana:"いいえ", romaji:"iie", en:"no", cat:"Phrases", level:1},
+      {jp:"こんにちは", kana:"こんにちは", romaji:"konnichiwa", en:"hello", cat:"Phrases", level:1},
+      {jp:"ください", kana:"ください", romaji:"kudasai", en:"please (give me…)", cat:"Phrases", level:1},
+      {jp:"お願いします", kana:"おねがいします", romaji:"onegaishimasu", en:"please / a favor, please", cat:"Phrases", level:2},
+      {jp:"すみません", kana:"すみません", romaji:"sumimasen", en:"excuse me / sorry", cat:"Phrases", level:1},
+      {jp:"真", kana:"しん", romaji:"shin", en:"true", cat:"Modifiers", level:2},
+      {jp:"偽", kana:"にせ", romaji:"nise", en:"false / fake", cat:"Modifiers", level:2},
+      {jp:"良い", kana:"よい", romaji:"yoi", en:"good", cat:"Modifiers", level:1},
+      {jp:"悪い", kana:"わるい", romaji:"warui", en:"bad", cat:"Modifiers", level:1},
+      {jp:"きれい", kana:"きれい", romaji:"kirei", en:"clean / beautiful", cat:"Modifiers", level:1},
+      {jp:"私", kana:"わたし", romaji:"watashi", en:"I / me", cat:"Grammar", level:1},
+      {jp:"私の", kana:"わたしの", romaji:"watashi no", en:"my", cat:"Grammar", level:1},
+      {jp:"これ", kana:"これ", romaji:"kore", en:"this", cat:"Grammar", level:1},
+      {jp:"それ", kana:"それ", romaji:"sore", en:"that (near the listener)", cat:"Grammar", level:1},
+      {jp:"あれ", kana:"あれ", romaji:"are", en:"that (over there)", cat:"Grammar", level:1},
+      {jp:"あなた", kana:"あなた", romaji:"anata", en:"you", cat:"Grammar", level:1},
+      {jp:"です", kana:"です", romaji:"desu", en:"is / am / are (polite)", cat:"Grammar", level:1},
+      {jp:"あります", kana:"あります", romaji:"arimasu", en:"there is (a thing)", cat:"Grammar", level:2},
+      {jp:"います", kana:"います", romaji:"imasu", en:"there is (a person or animal)", cat:"Grammar", level:2},
+      {jp:"する", kana:"する", romaji:"suru", en:"to do", cat:"Grammar", level:1},
+      {jp:"は", kana:"は", romaji:"wa", en:"topic marker", cat:"Grammar", level:1},
+      {jp:"が", kana:"が", romaji:"ga", en:"subject marker", cat:"Grammar", level:1},
+      {jp:"を", kana:"を", romaji:"o / wo", en:"direct object marker", cat:"Grammar", level:1},
+      {jp:"に", kana:"に", romaji:"ni", en:"direction / time / goal marker", cat:"Grammar", level:2},
+      {jp:"で", kana:"で", romaji:"de", en:"place of action / means marker", cat:"Grammar", level:2},
+      {jp:"と", kana:"と", romaji:"to", en:"and / with / quotation marker", cat:"Grammar", level:2},
+      {jp:"も", kana:"も", romaji:"mo", en:"also / too", cat:"Grammar", level:1},
+      {jp:"どこ", kana:"どこ", romaji:"doko", en:"where", cat:"Grammar", level:1},
+      {jp:"何", kana:"なに", romaji:"nani", en:"what", cat:"Grammar", level:1},
+      {jp:"か", kana:"か", romaji:"ka", en:"question marker", cat:"Grammar", level:1},
+      {jp:"猫", kana:"ねこ", romaji:"neko", en:"cat", cat:"Animals", level:1},
+      {jp:"水", kana:"みず", romaji:"mizu", en:"water", cat:"Food", level:1},
+      {jp:"ご飯", kana:"ごはん", romaji:"gohan", en:"rice / meal", cat:"Food", level:1},
+      {jp:"寿司", kana:"すし", romaji:"sushi", en:"sushi", cat:"Food", level:1},
+      {jp:"お茶", kana:"おちゃ", romaji:"ocha", en:"tea / green tea", cat:"Food", level:1},
+      {jp:"桃", kana:"もも", romaji:"momo", en:"peach", cat:"Food", level:1},
+      {jp:"鮭", kana:"さけ", romaji:"sake", en:"salmon", cat:"Food", level:2},
+      {jp:"酒", kana:"さけ", romaji:"sake", en:"sake / rice wine", cat:"Food", level:2},
+      {jp:"煎茶", kana:"せんちゃ", romaji:"sencha", en:"sencha green tea", cat:"Food", level:2},
+      {jp:"甘酒", kana:"あまざけ", romaji:"amazake", en:"sweet rice drink", cat:"Food", level:2},
+      {jp:"梅", kana:"うめ", romaji:"ume", en:"Japanese plum", cat:"Food", level:1},
+      {jp:"梅干し", kana:"うめぼし", romaji:"umeboshi", en:"pickled plum", cat:"Food", level:2},
+      {jp:"ラーメン", kana:"らーめん", romaji:"rāmen", en:"ramen noodle soup", cat:"Food", level:1},
+      {jp:"天ぷら", kana:"てんぷら", romaji:"tempura", en:"lightly battered fried food", cat:"Food", level:1},
+      {jp:"味噌", kana:"みそ", romaji:"miso", en:"fermented soybean paste", cat:"Food", level:1},
+      {jp:"豆腐", kana:"とうふ", romaji:"tōfu", en:"tofu / bean curd", cat:"Food", level:1},
+      {jp:"わさび", kana:"わさび", romaji:"wasabi", en:"spicy green horseradish paste", cat:"Food", level:1},
+      {jp:"納豆", kana:"なっとう", romaji:"nattō", en:"fermented soybeans", cat:"Food", level:2},
+      {jp:"たこ", kana:"たこ", romaji:"tako", en:"octopus", cat:"Food", level:1},
+      {jp:"いくら", kana:"いくら", romaji:"ikura", en:"salmon roe", cat:"Food", level:2},
+      {jp:"握り", kana:"にぎり", romaji:"nigiri", en:"hand-pressed sushi", cat:"Food", level:2},
+      {jp:"巻き", kana:"まき", romaji:"maki", en:"rolled sushi", cat:"Food", level:2},
+      {jp:"手巻き", kana:"てまき", romaji:"temaki", en:"cone-shaped hand roll", cat:"Food", level:2},
+      {jp:"刺身", kana:"さしみ", romaji:"sashimi", en:"sliced raw fish without rice", cat:"Food", level:2},
+      {jp:"ちらし", kana:"ちらし", romaji:"chirashi", en:"scattered sushi bowl", cat:"Food", level:2},
+      {jp:"弁護士", kana:"べんごし", romaji:"bengoshi", en:"lawyer", cat:"People", level:2},
+      {jp:"学生", kana:"がくせい", romaji:"gakusei", en:"student", cat:"People", level:1},
+      {jp:"人", kana:"ひと", romaji:"hito", en:"person", cat:"People", level:1},
+      {jp:"医者", kana:"いしゃ", romaji:"isha", en:"doctor", cat:"People", level:1},
+      {jp:"侍", kana:"さむらい", romaji:"samurai", en:"samurai", cat:"People", level:1},
+      {jp:"忍者", kana:"にんじゃ", romaji:"ninja", en:"ninja", cat:"People", level:1},
+      {jp:"先生", kana:"せんせい", romaji:"sensei", en:"teacher", cat:"People", level:1},
+      {jp:"桜", kana:"さくら", romaji:"sakura", en:"cherry blossom", cat:"Culture", level:1},
+      {jp:"アニメ", kana:"あにめ", romaji:"anime", en:"animation / anime", cat:"Culture", level:1},
+      {jp:"漫画", kana:"まんが", romaji:"manga", en:"comics / manga", cat:"Culture", level:1},
+      {jp:"空手", kana:"からて", romaji:"karate", en:"karate", cat:"Culture", level:1},
+      {jp:"着物", kana:"きもの", romaji:"kimono", en:"kimono", cat:"Culture", level:1},
+      {jp:"折り紙", kana:"おりがみ", romaji:"origami", en:"paper folding", cat:"Culture", level:1},
+      {jp:"和紙", kana:"わし", romaji:"washi", en:"traditional Japanese paper", cat:"Culture", level:2},
+      {jp:"好き", kana:"すき", romaji:"suki", en:"liked / fond of", cat:"Culture", level:1},
+      {jp:"禅", kana:"ぜん", romaji:"zen", en:"Zen Buddhism / meditation", cat:"Other", level:2},
+      {jp:"悟り", kana:"さとり", romaji:"satori", en:"enlightenment / awakening", cat:"Other", level:2},
+      {jp:"道", kana:"みち／どう", romaji:"michi / dō", en:"path / way", cat:"Other", level:2},
+      {jp:"合掌", kana:"がっしょう", romaji:"gasshō", en:"palms pressed together", cat:"Other", level:3},
+      {jp:"霊", kana:"れい", romaji:"rei", en:"spirit / soul", cat:"Other", level:2},
+      {jp:"月", kana:"つき", romaji:"tsuki", en:"moon", cat:"Other", level:1},
+      {jp:"スタート", kana:"すたーと", romaji:"sutāto", en:"start", cat:"Other", level:1},
+      {jp:"セーブ", kana:"せーぶ", romaji:"sēbu", en:"save", cat:"Other", level:1},
+      {jp:"ロード", kana:"ろーど", romaji:"rōdo", en:"load", cat:"Other", level:1},
+      {jp:"オプション", kana:"おぷしょん", romaji:"opushon", en:"options / settings", cat:"Other", level:2},
+      {jp:"もどる", kana:"もどる", romaji:"modoru", en:"back / return", cat:"Other", level:1}
+    ];
+
+    const kana = [
+      {jp:"あ", romaji:"a"},{jp:"い",romaji:"i"},{jp:"う",romaji:"u"},{jp:"え",romaji:"e"},{jp:"お",romaji:"o"},
+      {jp:"か",romaji:"ka"},{jp:"き",romaji:"ki"},{jp:"く",romaji:"ku"},{jp:"け",romaji:"ke"},{jp:"こ",romaji:"ko"},
+      {jp:"さ",romaji:"sa"},{jp:"し",romaji:"shi"},{jp:"す",romaji:"su"},{jp:"せ",romaji:"se"},{jp:"そ",romaji:"so"},
+      {jp:"た",romaji:"ta"},{jp:"ち",romaji:"chi"},{jp:"つ",romaji:"tsu"},{jp:"て",romaji:"te"},{jp:"と",romaji:"to"},
+      {jp:"ナ",romaji:"na"},{jp:"ニ",romaji:"ni"},{jp:"ヌ",romaji:"nu"},{jp:"ネ",romaji:"ne"},{jp:"ノ",romaji:"no"},
+      {jp:"ハ",romaji:"ha"},{jp:"ヒ",romaji:"hi"},{jp:"フ",romaji:"fu"},{jp:"ヘ",romaji:"he"},{jp:"ホ",romaji:"ho"}
+    ];
+
+    const radicals = [
+      {jp:"人",kana:"ひと",romaji:"hito",en:"person"},{jp:"口",kana:"くち",romaji:"kuchi",en:"mouth"},{jp:"木",kana:"き",romaji:"ki",en:"tree"},
+      {jp:"日",kana:"ひ",romaji:"hi",en:"sun / day"},{jp:"月",kana:"つき",romaji:"tsuki",en:"moon / month"},{jp:"水",kana:"みず",romaji:"mizu",en:"water"},
+      {jp:"火",kana:"ひ",romaji:"hi",en:"fire"},{jp:"山",kana:"やま",romaji:"yama",en:"mountain"},{jp:"川",kana:"かわ",romaji:"kawa",en:"river"},
+      {jp:"心",kana:"こころ",romaji:"kokoro",en:"heart / mind"},{jp:"手",kana:"て",romaji:"te",en:"hand"},{jp:"言",kana:"ことば",romaji:"kotoba",en:"speech / words"}
+    ];
+
+    const modeNames = {translations:"Translations", vocabulary:"Vocabulary", alphabets:"Alphabets", radicals:"Radicals"};
+    const defaultStats = {xp:0, questions:0, correct:0, bestStreak:0, history:{}};
+    let stats = loadStats();
+    let selectedMode = "vocabulary";
+    let selectedCategory = "All";
+    let round = [];
+    let index = 0;
+    let roundXp = 0;
+    let streak = 0;
+    let locked = false;
+    let current = null;
+
+    function loadStats() {
+      try { return {...defaultStats, ...JSON.parse(localStorage.getItem("hikariStats") || "{}")}; }
+      catch (_) { return {...defaultStats}; }
+    }
+    function saveStats() { localStorage.setItem("hikariStats", JSON.stringify(stats)); }
+    function shuffle(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; }
+      return copy;
+    }
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(name + "Screen").classList.add("active");
+      window.scrollTo({top:0, behavior: document.body.classList.contains("motion-off") ? "auto" : "smooth"});
+      if (name === "progress") renderProgress();
+      updateHeader();
+    }
+    function updateHeader() {
+      document.getElementById("topStreak").textContent = stats.bestStreak;
+      document.getElementById("learnedCount").textContent = stats.questions + (stats.questions === 1 ? " word practiced" : " words practiced");
+    }
+    function startGame() {
+      const level = Number(document.getElementById("levelSelect").value);
+      let source;
+      if (selectedMode === "alphabets") source = kana;
+      else if (selectedMode === "radicals") source = radicals;
+      else {
+        source = vocabulary.filter(v => (selectedCategory === "All" || v.cat === selectedCategory) && (level === 3 || v.level <= level));
+        if (source.length < 4) source = vocabulary.filter(v => selectedCategory === "All" || v.cat === selectedCategory);
+      }
+      round = shuffle(source).slice(0, Math.min(10, source.length));
+      if (round.length < 4) round = shuffle(selectedMode === "alphabets" ? kana : selectedMode === "radicals" ? radicals : vocabulary).slice(0, 10);
+      index = 0; roundXp = 0; streak = 0; locked = false;
+      document.getElementById("roundMode").textContent = modeNames[selectedMode];
+      showScreen("game");
+      renderQuestion();
+    }
+    function createQuestion(item) {
+      let pool, answer, display, reading, prompt;
+      if (selectedMode === "translations") {
+        pool = vocabulary.filter(v => v !== item);
+        answer = item.jp;
+        display = item.en;
+        reading = "Choose the most natural Japanese";
+        prompt = "How would you say this in Japanese?";
+        return {item, answer, display, reading, prompt, choices: choiceSet(answer, pool.map(v => v.jp))};
+      }
+      if (selectedMode === "alphabets") {
+        pool = kana.filter(v => v !== item);
+        answer = item.romaji; display = item.jp; reading = "Kana recognition"; prompt = "Which sound does this kana make?";
+        return {item, answer, display, reading, prompt, choices: choiceSet(answer, pool.map(v => v.romaji))};
+      }
+      pool = selectedMode === "radicals" ? radicals.filter(v => v !== item) : vocabulary.filter(v => v !== item);
+      answer = item.en; display = item.jp; reading = item.kana + " · " + item.romaji; prompt = selectedMode === "radicals" ? "What idea does this radical carry?" : "What does this mean?";
+      return {item, answer, display, reading, prompt, choices: choiceSet(answer, pool.map(v => v.en))};
+    }
+    function choiceSet(answer, distractors) {
+      return shuffle([answer, ...shuffle([...new Set(distractors.filter(x => x !== answer))]).slice(0, 3)]);
+    }
+    function renderQuestion() {
+      if (index >= round.length) { finishRound(); return; }
+      locked = false;
+      current = createQuestion(round[index]);
+      document.getElementById("questionCounter").textContent = `Question ${index + 1} of ${round.length}`;
+      document.getElementById("questionPrompt").textContent = current.prompt;
+      document.getElementById("gameTitle").textContent = current.display;
+      document.getElementById("gameTitle").lang = selectedMode === "translations" ? "en" : "ja";
+      document.getElementById("questionReading").textContent = current.reading;
+      document.getElementById("progressFill").style.width = `${((index + 1) / round.length) * 100}%`;
+      document.getElementById("roundXp").textContent = roundXp + " XP";
+      const answers = document.getElementById("answers");
+      answers.innerHTML = "";
+      current.choices.forEach((choice, i) => {
+        const button = document.createElement("button");
+        button.type = "button"; button.className = "answer"; button.dataset.answer = choice;
+        button.innerHTML = `<span class="answer-key">${i + 1}</span><span>${choice}</span>`;
+        button.addEventListener("click", () => answerQuestion(choice, button));
+        answers.appendChild(button);
+      });
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("nextBtn").textContent = index === round.length - 1 ? "See results →" : "Continue →";
+      document.getElementById("answers").querySelector("button")?.focus({preventScroll:true});
+    }
+    function answerQuestion(choice, button) {
+      if (locked) return;
+      locked = true;
+      const correct = choice === current.answer;
+      document.querySelectorAll(".answer").forEach(el => {
+        el.disabled = true;
+        if (el.dataset.answer === current.answer) el.classList.add("correct");
+      });
+      stats.questions++;
+      const today = new Date().toISOString().slice(0,10);
+      stats.history[today] = (stats.history[today] || 0) + 1;
+      if (correct) {
+        stats.correct++; streak++; roundXp += 10; stats.xp += 10; stats.bestStreak = Math.max(stats.bestStreak, streak);
+        document.getElementById("feedbackTitle").textContent = streak >= 3 ? `Beautiful — ${streak} in a row!` : "Beautiful!";
+        document.getElementById("feedbackCopy").textContent = `${current.item.jp || current.display} means ${current.item.en || current.answer}. +10 XP`;
+      } else {
+        streak = 0; button.classList.add("wrong");
+        document.getElementById("feedbackTitle").textContent = "A good one to remember";
+        document.getElementById("feedbackCopy").textContent = `The answer is “${current.answer}”. No rush — learning takes repetition.`;
+      }
+      saveStats(); updateHeader();
+      document.getElementById("roundXp").textContent = roundXp + " XP";
+      document.getElementById("feedback").className = "feedback show" + (correct ? "" : " bad");
+      document.getElementById("nextBtn").focus({preventScroll:true});
+    }
+    function finishRound() {
+      showScreen("progress");
+      document.getElementById("weekNote").textContent = `Lesson complete · ${roundXp} XP earned. Nicely done.`;
+    }
+    function speak() {
+      if (!("speechSynthesis" in window) || !current) return;
+      speechSynthesis.cancel();
+      const text = selectedMode === "translations" ? current.item.jp : current.item.jp || current.display;
+      const utterance = new SpeechSynthesisUtterance(text); utterance.lang = "ja-JP"; utterance.rate = .82;
+      speechSynthesis.speak(utterance);
+    }
+    function renderProgress() {
+      document.getElementById("statXp").textContent = stats.xp;
+      document.getElementById("statQuestions").textContent = stats.questions;
+      document.getElementById("statAccuracy").textContent = stats.questions ? Math.round(stats.correct / stats.questions * 100) + "%" : "—";
+      document.getElementById("statStreak").textContent = stats.bestStreak;
+      const bars = document.getElementById("historyBars"); bars.innerHTML = "";
+      const days = [];
+      for (let offset = 6; offset >= 0; offset--) { const date = new Date(); date.setDate(date.getDate() - offset); const key = date.toISOString().slice(0,10); days.push({key, label:date.toLocaleDateString(undefined,{weekday:"short"}), value:stats.history[key] || 0}); }
+      const max = Math.max(5, ...days.map(d => d.value));
+      days.forEach(day => { const col = document.createElement("div"); col.className = "bar-col"; col.innerHTML = `<span>${day.value || ""}</span><div class="bar" style="height:${Math.max(6, day.value / max * 100)}%" title="${day.value} questions"></div><b>${day.label.slice(0,1)}</b>`; bars.appendChild(col); });
+      if (stats.questions) document.getElementById("weekNote").textContent = "Your calm consistency is taking root.";
+    }
+
+    document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => showScreen(button.dataset.go)));
+    document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => {
+      selectedMode = button.dataset.mode;
+      document.querySelectorAll("[data-mode]").forEach(el => el.classList.toggle("selected", el === button));
+      button.scrollIntoView({behavior:document.body.classList.contains("motion-off") ? "auto" : "smooth", block:"nearest"});
+    }));
+    document.querySelectorAll("[data-category]").forEach(button => button.addEventListener("click", () => {
+      selectedCategory = button.dataset.category;
+      document.querySelectorAll("[data-category]").forEach(el => el.classList.toggle("active", el === button));
+    }));
+    document.getElementById("heroStart").addEventListener("click", startGame);
+    document.getElementById("setupStart").addEventListener("click", startGame);
+    document.getElementById("progressStart").addEventListener("click", startGame);
+    document.getElementById("nextBtn").addEventListener("click", () => { index++; renderQuestion(); });
+    document.getElementById("speakBtn").addEventListener("click", speak);
+    document.addEventListener("keydown", event => {
+      if (!document.getElementById("gameScreen").classList.contains("active")) return;
+      if (!locked && ["1","2","3","4"].includes(event.key)) document.querySelectorAll(".answer")[Number(event.key)-1]?.click();
+      if (locked && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); document.getElementById("nextBtn").click(); }
+    });
+    const motionToggle = document.getElementById("motionToggle");
+    if (localStorage.getItem("hikariMotion") === "off") document.body.classList.add("motion-off");
+    function updateMotionLabel() { motionToggle.textContent = document.body.classList.contains("motion-off") ? "Resume gentle motion" : "Pause gentle motion"; }
+    motionToggle.addEventListener("click", () => { document.body.classList.toggle("motion-off"); localStorage.setItem("hikariMotion", document.body.classList.contains("motion-off") ? "off" : "on"); updateMotionLabel(); });
+    updateMotionLabel(); updateHeader();
+  </script>
+</body>
+</html>
