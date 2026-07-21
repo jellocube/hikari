@@ -31,6 +31,7 @@ test("standalone index includes complete game and motion protections", async () 
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
   assert.match(html, /Choose your path/);
+  assert.doesNotMatch(html, /class="hero"|heroStart|Learn gently/);
   assert.match(html, /Translations/);
   assert.match(html, /Vocabulary/);
   assert.match(html, /Alphabets/);
